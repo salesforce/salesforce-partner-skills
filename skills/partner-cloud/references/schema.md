@@ -17,6 +17,7 @@ The partner signs in as a portal user:
 
 - `getObjectSchema` and `getUserInfo` fail with `FUNCTIONALITY_NOT_ENABLED`. Do not call them. Use the SOQL lookups below.
 - `UserEntityAccess` and `UserFieldAccess` need View Setup. Do not query them. `ObjectPermissions`, `PermissionSetAssignment` and `EntityDefinition.RunningUserEntityAccess` fail too. For whether they can create a kind of record, use `records.md` § Create rights.
+- `Organization` fails with `INVALID_TYPE` ("sObject type 'Organization' is not supported"). Do not query it, for the currency or anything else (§ Currency).
 - `FieldDefinition` and `PicklistValueInfo` queries need exactly one `EntityDefinition.QualifiedApiName = '<Object>'` filter each. Do not put `OR` between objects.
 
 ## Capabilities
@@ -28,6 +29,7 @@ Vendors license Partner Cloud differently, and many features need more than the 
 | Deals | `Lead` | `domains/deals.md` |
 | Marketing funds | `PartnerFundAllocation` | `domains/mdf.md` |
 | Joint business plans | `AccountPlan` | `domains/joint-business-plans.md` |
+| Campaigns and campaign members | `Campaign` | `domains/campaigns.md`, `domains/campaign-members.md` |
 
 Add a row for a feature a vendor or partner can lack, unless its card already handles that in its first query (accounts and opportunities would). Run the check once per chat, right after `connections.md` § Readiness check, with one query per row, all in one turn (unverified):
 
@@ -40,9 +42,23 @@ soqlQuery(q: "SELECT Id FROM <Key object> LIMIT 1")
 
 Keep the result for the chat. It is per user, so never put it in a saved schema. In the readiness report, add one line naming what they can work with, e.g. "You can work with deals and marketing funds here." Name an unavailable capability only when the partner asks for it. Then read only the first step of its card's access check, which handles this case: give the message it names and stop, without running any of the card's queries. If the card has no such step, say it isn't available to their partner user in this org and suggest asking their channel manager. When a capability is available, the card's own access checks (record types, other objects, create rights) still apply.
 
+## Currency
+
+Most orgs use one currency. Then no object has a `CurrencyIsoCode` field, and selecting it fails with `INVALID_FIELD`. Never select `CurrencyIsoCode` just to learn which currency an amount is in, and never query `Organization` for it (§ Portal-user limits).
+
+To show an amount in its currency, select `FORMAT(<field>)` with an alias next to every amount field, in the same query: `SELECT Amount, FORMAT(Amount) amountText FROM …`, or `SUM(Amount) total, FORMAT(SUM(Amount)) totalText` in an aggregate. The org returns the amount as text in its currency, such as "$500,000.00". Show that text, and use the plain number for any sum or difference; format a total you work out yourself with the same symbol. If a query fails on `FORMAT()`, drop it and retry once; then show plain numbers and name no currency rather than guess one.
+
+**Several currencies.** The org uses several currencies only when the object's field list (§ Lookups, Fields) has `CurrencyIsoCode`. Then, in addition to `FORMAT()`:
+
+- Select `CurrencyIsoCode` on each record read, and add it to the `SELECT` and `GROUP BY` of each aggregate, so every `FORMAT(SUM())` is in its group's currency. Without the grouping, a sum is converted to the corporate currency.
+- A record's `FORMAT()` text can add the converted amount in brackets, such as "EUR 100.00 (USD 120.00)". Show the record's own currency, the part before the brackets.
+- Never add, subtract or compare amounts in different currencies. Total each currency on its own line, and say that the amounts are in several currencies.
+
+Orgs with one currency skip this paragraph entirely.
+
 ## Lookups
 
-All of these have been run as a portal user on `Lead`; record types and fields also on the joint business plan objects. For another object, replace `Lead` and mark the query unverified until it has been run.
+All of these have been run as a portal user on `Lead`; record types and fields also on the joint business plan objects, and create rights (`EntityParticle`) and the member status list on `Campaign` and `CampaignMember`. For another object, replace `Lead` and mark the query unverified until it has been run.
 
 **Objects available.** Whether the org has an object and the partner can see it (unverified):
 
@@ -58,6 +74,8 @@ An object missing from the result, or an empty § Fields list for it, means the 
 soqlQuery(q: "SELECT Id, Name, DeveloperName, BusinessProcessId FROM RecordType WHERE SobjectType = 'Lead' AND IsActive = true")
 soqlQuery(q: "SELECT Id, Name FROM BusinessProcess WHERE TableEnumOrId = 'Lead' AND IsActive = true")
 ```
+
+Not every object has record types. `RecordType` has no row for an object without them, and selecting `RecordTypeId` on such an object fails with `INVALID_FIELD` (seen on `Campaign`). Select it, or filter by it, only when the field list (§ Fields) shows it.
 
 Never use the `Master` record type. A process's list of allowed values cannot be read with SOQL. If saving a status fails as not valid, that value is not in the record's process: say so and offer the others.
 
@@ -79,7 +97,7 @@ This is the only way to get field metadata as a portal user (describe tools are 
 - **Compound fields:** the list shows `Name` and `Address` but not their parts. `Salutation`, `FirstName`, `LastName`, `Street`, `City`, `State`, `PostalCode` and `Country` can be set even though the list does not show them.
 - **Missing fields:** any other field not in the list does not exist in this org. Do not ask for it.
 - **Access:** the list is metadata, not permission. Selecting a field the partner cannot read fails the whole query. If a query fails on one field, drop that field and retry once.
-- Add `CurrencyIsoCode` to queries only if the list has it.
+- Add `CurrencyIsoCode` to queries only if the list has it (§ Currency).
 
 **Picklist values**, only for a field you are about to set:
 
@@ -88,6 +106,14 @@ soqlQuery(q: "SELECT Value, Label, IsDefaultValue FROM PicklistValueInfo WHERE E
 ```
 
 Do not write it as `EntityParticleId IN (SELECT …)`; that fails with `MALFORMED_QUERY`. `IsDefaultValue` marks the value the vendor set as the default, if any. No rows means the field has no values the partner can set; leave it out of the write.
+
+**Campaign member statuses**, per campaign, only for adding members. Each campaign has its own list, so read it for the target campaign (`domains/campaign-members.md` § Member status):
+
+```
+soqlQuery(q: "SELECT Label, IsDefault, HasResponded FROM CampaignMemberStatus WHERE CampaignId = '<CampaignId>' ORDER BY SortOrder LIMIT 20")
+```
+
+`IsDefault` marks the status a new member gets when none is sent.
 
 **Partner's referral codes**, only for a deal registration, when the field list has `ReferralCode`. `<ContactId>` is the partner's contact from `connections.md` § Readiness check:
 

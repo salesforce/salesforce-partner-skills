@@ -22,6 +22,7 @@ To update, download the new zip and upload it in Claude under Customize → Skil
 - Deals are always registered under the standard Partner Deal Registration record type that Partner Cloud setup creates. Claude never asks you to choose one.
 - Joint business plans: if your partner user can view plans but not create them, Claude says so when you first ask to create a plan, objective or link, and offers to draft it for your channel manager, instead of failing after you confirm.
 - Joint business plans: Claude asks for an objective's start date, end date and status before creating it, suggesting the default status, so new objectives no longer show an invalid date on the plan page. If the org has no objective statuses, Claude says so. Objectives saved without dates or a status show them as not set.
+- Marketing funds, opportunities and joint business plans: amounts are shown in your vendor's currency without the extra lookups that failed in orgs with one currency, so "summarize my marketing funds" no longer stops on an error. In orgs with several currencies, amounts are totalled per currency and never added across currencies.
 
 ## 0.5.0
 

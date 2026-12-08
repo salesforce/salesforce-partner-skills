@@ -106,15 +106,15 @@ A request is done once decided; a claim is done once paid or rejected. Vendor-ad
 `<AccountId>` is the partner account from `../connections.md` § Readiness check; allocations, requests and claims are filed for it in `ChannelPartnerId`. Run the chosen queries together:
 
 ```
-Allocations: soqlQuery(q: "SELECT Id, Title, Amount, BudgetId, Budget.Title, TotalApprovedFrs, TotalApprovedFcs, TotalReimbursedFcs FROM PartnerFundAllocation WHERE ChannelPartnerId = '<AccountId>'")
-Pending:     soqlQuery(q: "SELECT AllocationId, SUM(RequestedAmount) pending FROM PartnerFundRequest WHERE ChannelPartnerId = '<AccountId>' AND Status IN ('Draft', 'Submitted') GROUP BY AllocationId")
-Requests:    soqlQuery(q: "SELECT Id, Title, RequestedAmount, Amount, Status, Allocation.Title, CreatedDate FROM PartnerFundRequest WHERE ChannelPartnerId = '<AccountId>' ORDER BY CreatedDate DESC LIMIT 20")
-Claims:      soqlQuery(q: "SELECT Id, Title, Amount, Status, Request.Title, CreatedDate FROM PartnerFundClaim WHERE ChannelPartnerId = '<AccountId>' ORDER BY CreatedDate DESC LIMIT 20")
+Allocations: soqlQuery(q: "SELECT Id, Title, Amount, FORMAT(Amount) amountText, BudgetId, Budget.Title, TotalApprovedFrs, TotalApprovedFcs, TotalReimbursedFcs FROM PartnerFundAllocation WHERE ChannelPartnerId = '<AccountId>'")
+Pending:     soqlQuery(q: "SELECT AllocationId, SUM(RequestedAmount) pending, FORMAT(SUM(RequestedAmount)) pendingText FROM PartnerFundRequest WHERE ChannelPartnerId = '<AccountId>' AND Status IN ('Draft', 'Submitted') GROUP BY AllocationId")
+Requests:    soqlQuery(q: "SELECT Id, Title, RequestedAmount, FORMAT(RequestedAmount) requestedText, Amount, FORMAT(Amount) amountText, Status, Allocation.Title, CreatedDate FROM PartnerFundRequest WHERE ChannelPartnerId = '<AccountId>' ORDER BY CreatedDate DESC LIMIT 20")
+Claims:      soqlQuery(q: "SELECT Id, Title, Amount, FORMAT(Amount) amountText, Status, Request.Title, CreatedDate FROM PartnerFundClaim WHERE ChannelPartnerId = '<AccountId>' ORDER BY CreatedDate DESC LIMIT 20")
 ```
 
-Pending feeds only the Available column; do not list the requests behind it. If a query returns nothing, retry it once without the `ChannelPartnerId` filter; sharing limits it to what the partner can see. If there is still nothing, say so as in `../records.md` § Finding records.
+The `…Text` columns give the currency of each amount (`../schema.md` § Currency). The allocation's rollups (`TotalApprovedFrs`, `TotalApprovedFcs`, `TotalReimbursedFcs`) and Available are in the allocation's currency: show them with the symbol from its `amountText`. Do not run another query to find the currency. If the field lists have `CurrencyIsoCode`, add it to each query and to Pending's grouping, as in `../schema.md` § Currency. Pending feeds only the Available column; do not list the requests behind it. If a query returns nothing, retry it once without the `ChannelPartnerId` filter; sharing limits it to what the partner can see. If there is still nothing, say so as in `../records.md` § Finding records.
 
-**Allocation table.** Start with one sentence: the total available to request, across the allocations shown. Then one row per allocation:
+**Allocation table.** Start with one sentence: the total available to request, across the allocations shown (one total per currency if they differ). Then one row per allocation:
 
 | Column | Value |
 |---|---|
@@ -147,7 +147,7 @@ Follow `../records.md` § Create for `PartnerFundRequest`. In addition, follow �
 7. **Saved summary** (`../records.md` § Saved summary). Re-read with the written fields and those the org fills in (leave out `Budget.Title` if the budget isn't readable, § Access check):
 
    ```
-   soqlQuery(q: "SELECT Id, Title, Allocation.Title, RequestedAmount, Campaign.Name, Status, Budget.Title, <other written fields> FROM PartnerFundRequest WHERE Id = '<id>'")
+   soqlQuery(q: "SELECT Id, Title, Allocation.Title, RequestedAmount, FORMAT(RequestedAmount) requestedText, Campaign.Name, Status, Budget.Title, <other written fields> FROM PartnerFundRequest WHERE Id = '<id>'")
    ```
 
    Show Title, Allocation, Requested Amount, Campaign (if set), every other written field, then Status and Budget, then the record Id and portal link. Say it is saved with that status, and that they submit it to the channel manager in the portal.
@@ -164,7 +164,7 @@ Follow `../records.md` § Create for `PartnerFundClaim`. In addition, follow § 
 6. **Saved summary** (`../records.md` § Saved summary). Re-read (leave out `Budget.Title` if the budget isn't readable):
 
    ```
-   soqlQuery(q: "SELECT Id, Title, Request.Title, Amount, Status, Allocation.Title, Budget.Title, <other written fields> FROM PartnerFundClaim WHERE Id = '<id>'")
+   soqlQuery(q: "SELECT Id, Title, Request.Title, Amount, FORMAT(Amount) amountText, Status, Allocation.Title, Budget.Title, <other written fields> FROM PartnerFundClaim WHERE Id = '<id>'")
    ```
 
    Show Title, Request, Amount, every other written field, then Status and the Allocation and Budget the org filled in from the request, then the record Id and portal link. Tell the partner to attach proof of performance (receipts, photos) to the claim in the portal; it cannot be uploaded from here.

@@ -125,7 +125,7 @@ Take fields from `../schema.md` § Lookups, fields, for each object you read or 
 
 ## Reading the data
 
-- **Values:** the value pair to read is the one for `ValueType`: `TargetCurrencyValue` and `CurrentCurrencyValue`, `TargetNumberValue` and `CurrentNumberValue`, or `TargetPercentValue` and `CurrentPercentValue`. If both are empty, no values are set yet. Use `CurrencyIsoCode` when the org has it.
+- **Values:** the value pair to read is the one for `ValueType`: `TargetCurrencyValue` and `CurrentCurrencyValue`, `TargetNumberValue` and `CurrentNumberValue`, or `TargetPercentValue` and `CurrentPercentValue`. If both are empty, no values are set yet. For currency values, show `targetText` and `currentText` (`../schema.md` § Currency).
 - **Automatic or manual:** `AccountPlanObjMeasCalcDefId` set means automatic; linked records drive the current value. Manual means the partner or channel manager sets it.
 - **When:** `CurrentValueTimestamp` is when the current value was last calculated or set.
 - **Text sections** are rich text: the values contain HTML.
@@ -149,10 +149,10 @@ No rows: say there is no joint business plan for their account yet, or none shar
 
 ```
 soqlQuery(q: "SELECT Id, Name, Status, StartDate, EndDate, GoToMarketStrategy, EnablementOverview, EnablementGoal, ChannelMarketingOverview, ChannelMarketingGoal, Risk, RiskMitigation, LastModifiedDate, <custom fields> FROM AccountPlan WHERE Id = '<planId>' LIMIT 1")
-soqlQuery(q: "SELECT Id, Name, Status, StartDate, EndDate, Description, ObjectiveOwner.Name, IsObjMeasRelaAutolnkEnab, <custom fields>, (SELECT Id, Name, ValueType, TargetCurrencyValue, CurrentCurrencyValue, TargetNumberValue, CurrentNumberValue, TargetPercentValue, CurrentPercentValue, CurrentValueTimestamp, AccountPlanObjMeasCalcDefId, <custom fields> FROM AccountPlanObjectiveMeasures LIMIT 20) FROM AccountPlanObjective WHERE AccountPlanId = '<planId>' ORDER BY StartDate LIMIT 50")
+soqlQuery(q: "SELECT Id, Name, Status, StartDate, EndDate, Description, ObjectiveOwner.Name, IsObjMeasRelaAutolnkEnab, <custom fields>, (SELECT Id, Name, ValueType, TargetCurrencyValue, FORMAT(TargetCurrencyValue) targetText, CurrentCurrencyValue, FORMAT(CurrentCurrencyValue) currentText, TargetNumberValue, CurrentNumberValue, TargetPercentValue, CurrentPercentValue, CurrentValueTimestamp, AccountPlanObjMeasCalcDefId, <custom fields> FROM AccountPlanObjectiveMeasures LIMIT 20) FROM AccountPlanObjective WHERE AccountPlanId = '<planId>' ORDER BY StartDate LIMIT 50")
 ```
 
-Add `CurrencyIsoCode` to the measures subquery only if the field list has it.
+`targetText` and `currentText` show currency values in their currency (`../schema.md` § Currency). Add `CurrencyIsoCode` to the measures subquery only if the field list has it.
 
 **Records linked to a measure:**
 

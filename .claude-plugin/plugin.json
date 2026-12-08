@@ -1,7 +1,7 @@
 {
   "name": "partner-cloud",
   "displayName": "Partner Cloud",
-  "description": "Work with Salesforce Partner Cloud as a partner user: connect a vendor's partner portal through Salesforce's partner-cloud MCP server, then register, view, update and retract deals, view, request and claim marketing funds (MDF), see their pipeline, accounts and opportunities, and view and update joint business plans.",
+  "description": "Work with Salesforce Partner Cloud as a partner user: connect a vendor's partner portal through Salesforce's partner-cloud MCP server, then register, view, update and retract deals, view, request and claim marketing funds (MDF), see their pipeline, accounts and opportunities, view and update joint business plans, list and enroll in campaigns and add leads to them from a list, and get a daily briefing of what needs their attention.",
   "version": "0.6.0",
   "author": {
     "name": "Salesforce, Inc."

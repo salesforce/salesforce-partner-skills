@@ -45,7 +45,7 @@ If the query returns no rows, or fails with an access error such as `INVALID_TYP
 "Do I have any opportunities?", "show me my open opportunities":
 
 ```
-soqlQuery(q: "SELECT Id, Name, Account.Name, StageName, Amount, CloseDate FROM Opportunity WHERE IsClosed = false ORDER BY CloseDate LIMIT 10")
+soqlQuery(q: "SELECT Id, Name, Account.Name, StageName, Amount, FORMAT(Amount) amountText, CloseDate FROM Opportunity WHERE IsClosed = false ORDER BY CloseDate LIMIT 10")
 ```
 
 - If the field list has `PartnerAccountId`, add `AND PartnerAccountId = '<AccountId>'` (`Contact.AccountId` from `../connections.md` § Readiness check). It is often not visible to partners; then leave it out.
@@ -53,14 +53,14 @@ soqlQuery(q: "SELECT Id, Name, Account.Name, StageName, Amount, CloseDate FROM O
 - Dates they name use SOQL date literals: "closing this quarter" is `CloseDate = THIS_QUARTER`.
 - A named stage filters `StageName`. Map their words to the `StageName` picklist values (`../schema.md` § Lookups); if unclear, list the stages and ask.
 
-Show name, account, stage, amount and close date.
+Show name, account, stage, amount (`amountText`, `../schema.md` § Currency) and close date.
 
 ## Status and pipeline by stage
 
 "What's the status of my opps?":
 
 ```
-soqlQuery(q: "SELECT StageName, COUNT(Id) n, SUM(Amount) total FROM Opportunity WHERE IsClosed = false GROUP BY StageName")
+soqlQuery(q: "SELECT StageName, COUNT(Id) n, SUM(Amount) total, FORMAT(SUM(Amount)) totalText FROM Opportunity WHERE IsClosed = false GROUP BY StageName")
 ```
 
-Add the `PartnerAccountId` filter as in § List. Order the rows by the `StageName` picklist order. Start with the total count and amount. If the field list has `CurrencyIsoCode`, group by it too and never add amounts in different currencies.
+Add the `PartnerAccountId` filter as in § List. Order the rows by the `StageName` picklist order. Start with the total count and amount. Show amounts in their currency as in `../schema.md` § Currency, which also covers orgs with several currencies.
