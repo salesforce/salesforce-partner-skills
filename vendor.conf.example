@@ -1,0 +1,17 @@
+# Vendor preset for scripts/release.sh. In your fork, copy this file to vendor.conf, fill it in,
+# remove the vendor.conf line from .gitignore, commit and run scripts/release.sh.
+# One KEY=value per line. A value may be bare, in "double" or in 'single' quotes. # starts a comment.
+
+# Short name partners see in Claude, e.g. in the connector name pc-acme-partner-cloud and the plugin name "Partner Cloud - acme". a-z, 0-9 and - only.
+ALIAS=acme
+
+# Any page of your partner portal, e.g. its login page.
+PORTAL_URL='https://acme.my.site.com/partners/s/login'
+
+# Consumer Key of your External Client App for Claude, as Salesforce shows it, including any trailing ==.
+# Not a secret, but it identifies your org.
+CLIENT_ID="3MVGexampleConsumerKey"
+
+# Optional. The connector URL, if you already have it, e.g. for a portal on a custom domain. When set, it is used
+# as given instead of being worked out from PORTAL_URL, and PORTAL_URL is optional (it is then only used for record links).
+# MCP_URL="https://api.salesforce.com/platform/mcp/v1/p/acme/partners/platform/partner-cloud"

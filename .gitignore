@@ -1,0 +1,7 @@
+partner-cloud*.zip
+.DS_Store
+dist/
+# A vendor's preset (scripts/release.sh). Remove this line in a vendor fork to commit it.
+vendor.conf
+
+.idea/
